@@ -142,6 +142,9 @@
                 <span class="hidden sm:inline font-normal opacity-80">— Changes save automatically to this iPad</span>
             </div>
             <div class="flex items-center gap-2">
+                <button onclick="changeAdminPin()" class="flex items-center gap-1.5 bg-obsidian/80 text-obsidian border border-obsidian/30 hover:bg-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold active:scale-95 transition">
+                    Change Admin PIN
+                </button>
                 <button onclick="openCategoryManager()" class="flex items-center gap-1.5 bg-obsidian/80 text-obsidian border border-obsidian/30 hover:bg-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold active:scale-95 transition">
                     Manage Categories
                 </button>
@@ -340,11 +343,6 @@
                     <p id="pinError" class="hidden text-xs text-rose-400 text-center mt-2 font-medium">
                         Incorrect PIN. Please try again.
                     </p>
-                </div>
-
-                <!-- Helpful demo note -->
-                <div class="bg-gold-muted/70 border border-gold/20 rounded-xl px-3.5 py-2 text-center">
-                    <p class="text-[11px] text-gold/90">Demo testing PIN: <strong class="font-semibold tracking-widest">1234</strong></p>
                 </div>
 
                 <div class="flex items-center gap-2.5 pt-1">
@@ -623,7 +621,12 @@
     <script>
         // ---------- CONFIGURATION ----------
         const STORAGE_KEY = 'jp_crowne_regency_menu_v2';
-        const ADMIN_PIN = '1234';
+        const ADMIN_PIN_STORAGE_KEY = 'jp_crowne_regency_admin_pin_v1';
+        const DEFAULT_ADMIN_PIN = '1234';
+
+        function getAdminPin() {
+            return localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || DEFAULT_ADMIN_PIN;
+        }
 
         const DEFAULT_CATEGORIES = [
             { id: 'All', label: 'All', subtitle: 'Curated flavours crafted by our Executive Chefs' },
@@ -1222,7 +1225,7 @@
         function verifyPin(event) {
             event.preventDefault();
             const entered = document.getElementById('pinInput').value.trim();
-            if (entered === ADMIN_PIN) {
+            if (entered === getAdminPin()) {
                 isAdminMode = true;
                 closePinModal();
                 updateAdminUI();
@@ -1233,6 +1236,30 @@
                 document.getElementById('pinInput').value = '';
                 document.getElementById('pinInput').focus();
             }
+        }
+
+        function changeAdminPin() {
+            if (!isAdminMode) return;
+            const current = prompt('Enter your current Admin PIN:');
+            if (current === null) return;
+            if (current !== getAdminPin()) {
+                showToast('Current PIN is incorrect');
+                return;
+            }
+            const next = prompt('Enter a new PIN (4 to 6 digits):');
+            if (next === null) return;
+            if (!/^\d{4,6}$/.test(next)) {
+                showToast('PIN must contain 4 to 6 digits');
+                return;
+            }
+            const confirmPin = prompt('Confirm your new PIN:');
+            if (confirmPin === null) return;
+            if (next !== confirmPin) {
+                showToast('PIN confirmation does not match');
+                return;
+            }
+            localStorage.setItem(ADMIN_PIN_STORAGE_KEY, next);
+            showToast('Admin PIN changed successfully');
         }
 
         function exitAdminMode() {
