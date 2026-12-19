@@ -840,7 +840,6 @@
 
         // ---------- LOCAL STORAGE ----------
         const CATEGORY_STORAGE_KEY = 'jp_crowne_regency_categories_v1';
-
         function loadCategories() {
             const defaults = [
                 { id: 'All', label: 'All', subtitle: 'Curated flavours crafted by our Executive Chefs' },
