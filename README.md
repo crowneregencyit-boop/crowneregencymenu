@@ -638,6 +638,7 @@
             { id: 'Desserts', label: 'Desserts', subtitle: 'Decadent finales to crown your dining experience' }
         ];
 
+        const CATEGORY_STORAGE_KEY = 'jp_crowne_regency_categories_v1';
         let CATEGORIES = loadCategories();
 
         // Default luxury sample menu (used on first load)
@@ -839,40 +840,25 @@
         let toastTimer = null;
 
         // ---------- LOCAL STORAGE ----------
-        const CATEGORY_STORAGE_KEY = 'jp_crowne_regency_categories_v1';
         function loadCategories() {
-const CATEGORY_STORAGE_KEY = 'jp_crowne_regency_categories_v1';
-
-function loadCategories() {
-  const defaults = [
-    { id: 'All', label: 'All', subtitle: 'Curated flavours crafted by our Executive Chefs' },
-    { id: 'Breakfast', label: 'Breakfast', subtitle: 'A delightful start to your day with South Indian & Continental favourites' },
-    { id: 'Starters', label: 'Starters', subtitle: 'Artisanal small plates to awaken your palate' },
-    { id: 'Main Course', label: 'Main Course', subtitle: 'Signature Indian curries & refined Continental mains' },
-    { id: 'Chef\'s Specials', label: 'Chef\'s Specials', subtitle: 'Limited seasonal masterpieces curated daily' },
-    { id: 'Beverages', label: 'Beverages', subtitle: 'Crafted mocktails, infusions & cellar refreshes' },
-    { id: 'Desserts', label: 'Desserts', subtitle: 'Decadent finales to crown your dining experience' }
-  ];
-  try {
-    const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
-    if (!raw) return defaults;
-    const saved = JSON.parse(raw);
-    if (Array.isArray(saved) && saved.some((c) => c.id === 'All')) {
-      if (!saved.some((c) => c.id === 'Breakfast')) {
-        saved.splice(1, 0, {
-          id: 'Breakfast',
-          label: 'Breakfast',
-          subtitle: 'A delightful start to your day with South Indian & Continental favourites'
-        });
-        localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(saved));
-      }
-      return saved;
-    }
-  } catch (e) {
-    console.warn('Could not load categories:', e);
-  }
-  return defaults;
-}
+            try {
+                const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (Array.isArray(saved) && saved.some(c => c.id === 'All')) {
+                        if (!saved.some(c => c.id === 'Breakfast')) {
+                            const breakfast = DEFAULT_CATEGORIES.find(c => c.id === 'Breakfast');
+                            if (breakfast) saved.splice(1, 0, { ...breakfast });
+                            localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(saved));
+                        }
+                        return saved;
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not load categories:', e);
+            }
+            return DEFAULT_CATEGORIES.map(category => ({ ...category }));
+        }
         function persistCategories() {
             localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(CATEGORIES));
         }
